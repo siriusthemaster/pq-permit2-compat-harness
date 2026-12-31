@@ -8,6 +8,7 @@ import {MockERC20Permit} from "../../src/mocks/MockERC20Permit.sol";
 import {MockPermit2} from "../../src/mocks/MockPermit2.sol";
 import {SmartWallet1271} from "../../src/fixtures/SmartWallet1271.sol";
 import {Delegate7702} from "../../src/fixtures/Delegate7702.sol";
+import {GasMeter} from "./GasMeter.sol";
 
 /// @author Sirius (@siriusthemaster)
 /// @notice Shared harness: one registry, one (token, permit2) pair per verifier style,
@@ -80,6 +81,7 @@ abstract contract HarnessBase is Test {
     SmartWallet1271 internal wallet;
     SmartWallet1271 internal attackerWallet;
 
+    GasMeter internal meter;
     address internal spender;
     address internal attacker;
     uint256 internal attackerKey;
@@ -87,6 +89,7 @@ abstract contract HarnessBase is Test {
     function setUp() public virtual {
         vm.warp(1_767_225_600); // fixed timestamp for deterministic deadlines
         registry = new VouchRegistry();
+        meter = new GasMeter();
         for (uint256 i; i < 3; ++i) {
             envs[i].token = new MockERC20Permit(Style(i), registry);
             envs[i].permit2 = new MockPermit2(Style(i), registry);
@@ -206,6 +209,7 @@ abstract contract HarnessBase is Test {
     {
         bytes memory data;
         address target;
+        address sender;
         if (k == Kind.Erc2612) {
             (bytes32 r, bytes32 s, uint8 v) = _split(sig);
             target = address(e.token);
@@ -236,11 +240,9 @@ abstract contract HarnessBase is Test {
                 MockPermit2.PermitTransferFrom(MockPermit2.TokenPermissions(address(e.token), amount), 0, deadline);
             MockPermit2.SignatureTransferDetails memory d = MockPermit2.SignatureTransferDetails(spender, amount);
             data = abi.encodeCall(MockPermit2.permitTransferFrom, (p, d, owner, sig));
-            vm.prank(spender);
+            sender = spender;
         }
-        uint256 g = gasleft();
-        (ok,) = target.call(data);
-        gasUsed = g - gasleft();
+        (ok, gasUsed) = meter.measure(target, data, sender);
     }
 
     /// @dev Single run of one (style, fixture, kind, method) cell with one mutation.
@@ -274,6 +276,41 @@ abstract contract HarnessBase is Test {
         // EOA key exists: L and V recover it, M uses ECRECOVER (no code) or the 7702
         // delegate's isValidSignature, which checks the same key.
         return true;
+    }
+
+    // ------------------------------------------------------------------ JSON rows (D-414)
+
+    /// @dev One matrix row as a JSON array: four label cells, result, gas (null if rejected).
+    ///      Labels never contain quotes or backslashes, so plain quoting is enough.
+    function _jrow(string memory a, string memory b, string memory c, string memory d, bool ok, uint256 gasUsed)
+        internal
+        pure
+        returns (string memory)
+    {
+        return string.concat(
+            "[\"",
+            a,
+            "\",\"",
+            b,
+            "\",\"",
+            c,
+            "\",\"",
+            d,
+            "\",",
+            ok ? "\"accepted\"," : "\"rejected\",",
+            ok ? vm.toString(gasUsed) : "null",
+            "]"
+        );
+    }
+
+    /// @dev Append `row` to a JSON array body.
+    function _jappend(string memory rows, string memory row) internal pure returns (string memory) {
+        return bytes(rows).length == 0 ? string.concat("  ", row) : string.concat(rows, ",\n  ", row);
+    }
+
+    /// @dev Write a matrix fragment; scripts/matrix.py merges the fragments into docs/matrix.json.
+    function _jwrite(string memory path, string memory rows) internal {
+        vm.writeFile(path, string.concat("{\"rows\": [\n", rows, "\n]}\n"));
     }
 
     function _split(bytes memory sig) internal pure returns (bytes32 r, bytes32 s, uint8 v) {

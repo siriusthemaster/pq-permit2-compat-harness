@@ -9,16 +9,20 @@ cell against the expected outcome and writes the same table to `docs/baseline-ta
 table below is a copy of measured output, not hand edited. Rerunning gives byte identical output.
 
 Gas label: **local Foundry EVM, measured** (forge 1.10.1, solc 0.8.28, optimizer 200 runs,
-evm_version prague). It is the gas of the single external call to `permit` or
-`permitTransferFrom`, read with `gasleft()` inside one Foundry test transaction. Accounts are
-already warm, there is no 21000 base cost and no calldata cost, so compare numbers with each
-other, not with mainnet receipts. For the vouch rows the separate vouch transaction is not
-included. Rejected rows show `n/a`.
+evm_version prague). Since D-414 it is the execution gas of the single inner call to `permit` or
+`permitTransferFrom`, read with `gasleft()` inside `test/utils/GasMeter.sol`, which makes the call
+from its own fresh call frame. Accounts are warm, there is no 21000 base cost and no calldata
+cost, so compare numbers with each other, not with mainnet receipts. For the vouch rows the
+separate vouch call is not included. Rejected rows show `n/a`.
 
-Rerun in D-413: the D-413 changes to the mocks (ERC-2612 `bytes` overload, Permit2 witness
-transfer and nonce invalidation, migration rule in the V model) move the baseline gas by a few
-dozen gas per row. The table below is the D-413 rerun; every accept or reject result is
-unchanged from D-412 (same 27 of 54, same assertions).
+Correction in D-414: D-412 and D-413 read `gasleft()` in the test function itself and described
+that as "no 21000 base cost and no calldata cost". That description was wrong. A probe in
+forge 1.10.1 showed that a call made directly from the test function is charged like a separate
+transaction (an empty call: 22258 gas in the test frame, 3288 gas as an inner call; each extra
+zero calldata byte added 10 gas in the test frame), and that the reading also grew with the memory
+the test had allocated (the same 7000 byte call: 94173 gas, then 99979 gas after a 200000 byte
+allocation in the test). All gas in this file and in `docs/matrix.json` is now the inner call
+number. Every accept or reject result is unchanged (same 27 of 54, same assertions).
 
 ### Styles
 
@@ -63,62 +67,64 @@ it is rejected:
 
 ### Full table
 
+<!-- generated:baseline -->
 | fixture | verifier style | permit type | auth method | result | gas |
 |---|---|---|---|---|---|
-| 1 plain EOA | L legacy ECRECOVER | Permit2 PermitSingle | ECDSA key | accepted | 57682 |
+| 1 plain EOA | L legacy ECRECOVER | Permit2 PermitSingle | ECDSA key | accepted | 33342 |
 | 1 plain EOA | L legacy ECRECOVER | Permit2 PermitSingle | vouch + dummy sig | rejected | n/a |
-| 1 plain EOA | L legacy ECRECOVER | Permit2 SignatureTransfer | ECDSA key | accepted | 91120 |
+| 1 plain EOA | L legacy ECRECOVER | Permit2 SignatureTransfer | ECDSA key | accepted | 66761 |
 | 1 plain EOA | L legacy ECRECOVER | Permit2 SignatureTransfer | vouch + dummy sig | rejected | n/a |
-| 1 plain EOA | L legacy ECRECOVER | ERC-2612 permit | ECDSA key | accepted | 78190 |
+| 1 plain EOA | L legacy ECRECOVER | ERC-2612 permit | ECDSA key | accepted | 54792 |
 | 1 plain EOA | L legacy ECRECOVER | ERC-2612 permit | vouch + dummy sig | rejected | n/a |
-| 1 plain EOA | M mixed ECRECOVER/1271 | Permit2 PermitSingle | ECDSA key | accepted | 60324 |
+| 1 plain EOA | M mixed ECRECOVER/1271 | Permit2 PermitSingle | ECDSA key | accepted | 35971 |
 | 1 plain EOA | M mixed ECRECOVER/1271 | Permit2 PermitSingle | vouch + dummy sig | rejected | n/a |
-| 1 plain EOA | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | ECDSA key | accepted | 93785 |
+| 1 plain EOA | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | ECDSA key | accepted | 69390 |
 | 1 plain EOA | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | vouch + dummy sig | rejected | n/a |
-| 1 plain EOA | M mixed ECRECOVER/1271 | ERC-2612 permit | ECDSA key | accepted | 80837 |
+| 1 plain EOA | M mixed ECRECOVER/1271 | ERC-2612 permit | ECDSA key | accepted | 57421 |
 | 1 plain EOA | M mixed ECRECOVER/1271 | ERC-2612 permit | vouch + dummy sig | rejected | n/a |
-| 1 plain EOA | V vouch (model) | Permit2 PermitSingle | ECDSA key | accepted | 63323 |
+| 1 plain EOA | V vouch (model) | Permit2 PermitSingle | ECDSA key | accepted | 38929 |
 | 1 plain EOA | V vouch (model) | Permit2 PermitSingle | vouch + dummy sig | rejected | n/a |
-| 1 plain EOA | V vouch (model) | Permit2 SignatureTransfer | ECDSA key | accepted | 96772 |
+| 1 plain EOA | V vouch (model) | Permit2 SignatureTransfer | ECDSA key | accepted | 72348 |
 | 1 plain EOA | V vouch (model) | Permit2 SignatureTransfer | vouch + dummy sig | rejected | n/a |
-| 1 plain EOA | V vouch (model) | ERC-2612 permit | ECDSA key | accepted | 83815 |
+| 1 plain EOA | V vouch (model) | ERC-2612 permit | ECDSA key | accepted | 60379 |
 | 1 plain EOA | V vouch (model) | ERC-2612 permit | vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA | L legacy ECRECOVER | Permit2 PermitSingle | ECDSA key | accepted | 57759 |
+| 2 EIP-7702 EOA | L legacy ECRECOVER | Permit2 PermitSingle | ECDSA key | accepted | 33342 |
 | 2 EIP-7702 EOA | L legacy ECRECOVER | Permit2 PermitSingle | vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA | L legacy ECRECOVER | Permit2 SignatureTransfer | ECDSA key | accepted | 91219 |
+| 2 EIP-7702 EOA | L legacy ECRECOVER | Permit2 SignatureTransfer | ECDSA key | accepted | 66761 |
 | 2 EIP-7702 EOA | L legacy ECRECOVER | Permit2 SignatureTransfer | vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA | L legacy ECRECOVER | ERC-2612 permit | ECDSA key | accepted | 78252 |
+| 2 EIP-7702 EOA | L legacy ECRECOVER | ERC-2612 permit | ECDSA key | accepted | 54792 |
 | 2 EIP-7702 EOA | L legacy ECRECOVER | ERC-2612 permit | vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | Permit2 PermitSingle | ECDSA key | accepted | 64927 |
+| 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | Permit2 PermitSingle | ECDSA key | accepted | 40458 |
 | 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | Permit2 PermitSingle | vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | ECDSA key | accepted | 98374 |
+| 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | ECDSA key | accepted | 73877 |
 | 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | ERC-2612 permit | ECDSA key | accepted | 85348 |
+| 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | ERC-2612 permit | ECDSA key | accepted | 61861 |
 | 2 EIP-7702 EOA | M mixed ECRECOVER/1271 | ERC-2612 permit | vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA | V vouch (model) | Permit2 PermitSingle | ECDSA key | accepted | 63444 |
-| 2 EIP-7702 EOA | V vouch (model) | Permit2 PermitSingle | vouch + dummy sig | accepted | 59766 |
-| 2 EIP-7702 EOA | V vouch (model) | Permit2 SignatureTransfer | ECDSA key | accepted | 96889 |
-| 2 EIP-7702 EOA | V vouch (model) | Permit2 SignatureTransfer | vouch + dummy sig | accepted | 93217 |
-| 2 EIP-7702 EOA | V vouch (model) | ERC-2612 permit | ECDSA key | accepted | 83896 |
-| 2 EIP-7702 EOA | V vouch (model) | ERC-2612 permit | vouch + dummy sig | accepted | 80216 |
+| 2 EIP-7702 EOA | V vouch (model) | Permit2 PermitSingle | ECDSA key | accepted | 38929 |
+| 2 EIP-7702 EOA | V vouch (model) | Permit2 PermitSingle | vouch + dummy sig | accepted | 35783 |
+| 2 EIP-7702 EOA | V vouch (model) | Permit2 SignatureTransfer | ECDSA key | accepted | 72348 |
+| 2 EIP-7702 EOA | V vouch (model) | Permit2 SignatureTransfer | vouch + dummy sig | accepted | 69208 |
+| 2 EIP-7702 EOA | V vouch (model) | ERC-2612 permit | ECDSA key | accepted | 60379 |
+| 2 EIP-7702 EOA | V vouch (model) | ERC-2612 permit | vouch + dummy sig | accepted | 57233 |
 | 3 ERC-1271 wallet | L legacy ECRECOVER | Permit2 PermitSingle | ECDSA key | rejected | n/a |
 | 3 ERC-1271 wallet | L legacy ECRECOVER | Permit2 PermitSingle | vouch + dummy sig | rejected | n/a |
 | 3 ERC-1271 wallet | L legacy ECRECOVER | Permit2 SignatureTransfer | ECDSA key | rejected | n/a |
 | 3 ERC-1271 wallet | L legacy ECRECOVER | Permit2 SignatureTransfer | vouch + dummy sig | rejected | n/a |
 | 3 ERC-1271 wallet | L legacy ECRECOVER | ERC-2612 permit | ECDSA key | rejected | n/a |
 | 3 ERC-1271 wallet | L legacy ECRECOVER | ERC-2612 permit | vouch + dummy sig | rejected | n/a |
-| 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | Permit2 PermitSingle | ECDSA key | accepted | 62500 |
+| 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | Permit2 PermitSingle | ECDSA key | accepted | 37877 |
 | 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | Permit2 PermitSingle | vouch + dummy sig | rejected | n/a |
-| 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | ECDSA key | accepted | 95941 |
+| 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | ECDSA key | accepted | 71296 |
 | 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | vouch + dummy sig | rejected | n/a |
-| 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | ERC-2612 permit | ECDSA key | accepted | 82869 |
+| 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | ERC-2612 permit | ECDSA key | accepted | 59280 |
 | 3 ERC-1271 wallet | M mixed ECRECOVER/1271 | ERC-2612 permit | vouch + dummy sig | rejected | n/a |
 | 3 ERC-1271 wallet | V vouch (model) | Permit2 PermitSingle | ECDSA key | rejected | n/a |
-| 3 ERC-1271 wallet | V vouch (model) | Permit2 PermitSingle | vouch + dummy sig | accepted | 59940 |
+| 3 ERC-1271 wallet | V vouch (model) | Permit2 PermitSingle | vouch + dummy sig | accepted | 35783 |
 | 3 ERC-1271 wallet | V vouch (model) | Permit2 SignatureTransfer | ECDSA key | rejected | n/a |
-| 3 ERC-1271 wallet | V vouch (model) | Permit2 SignatureTransfer | vouch + dummy sig | accepted | 93383 |
+| 3 ERC-1271 wallet | V vouch (model) | Permit2 SignatureTransfer | vouch + dummy sig | accepted | 69208 |
 | 3 ERC-1271 wallet | V vouch (model) | ERC-2612 permit | ECDSA key | rejected | n/a |
-| 3 ERC-1271 wallet | V vouch (model) | ERC-2612 permit | vouch + dummy sig | accepted | 80330 |
+| 3 ERC-1271 wallet | V vouch (model) | ERC-2612 permit | vouch + dummy sig | accepted | 57233 |
+<!-- /generated:baseline -->
 
 ## After PQ migration (D-413)
 
@@ -140,15 +146,22 @@ against the expected outcome; the tables below are copies of the generated files
 
 ### Real verifier gas (local Foundry EVM, measured)
 
-Gas of one external `RealPqAdapter.verify` call on the real runtimes for the vector message
-(`forge test --match-test test_realVerifiersAcceptVectorAndMeasureGas`, writes
-`docs/pq-verify-gas.md`). Same caveats as above: warm accounts, no base or calldata cost.
+Gas of one inner `RealPqAdapter.verify` call through `GasMeter` on the real runtimes for the
+vector message (`forge test --match-test test_realVerifiersAcceptVectorAndMeasureGas`, writes
+`docs/pq-verify-gas.md`). Same caveats as above: warm accounts, no base or calldata cost. The
+adapter adds a dispatch and a calldata copy on top of the bare verifier. For comparison, the
+reference clone pq-multisig-default-account (README, "measured here") lists bare `verify` calls
+of 82,212 (leanSPHINCS), 465,513 (SLH-DSA-SHA2-128s) and 3,079,394 (ML-DSA-44 standalone). The
+D-413 numbers in this section (563431, 1018860, 3346451) were test frame readings and are
+superseded.
 
+<!-- generated:pq_verify_gas -->
 | algorithm | pk bytes | sig bytes | verify gas |
 |---|---|---|---|
-| leanSPHINCS | 40 | 6772 | 563431 |
-| SLH-DSA-SHA2-128s | 32 | 7856 | 1018860 |
-| ML-DSA-44 | 1312 | 2420 | 3346451 |
+| leanSPHINCS | 40 | 6772 | 91196 |
+| SLH-DSA-SHA2-128s | 32 | 7856 | 475301 |
+| ML-DSA-44 | 1312 | 2420 | 3086246 |
+<!-- /generated:pq_verify_gas -->
 
 ### Summary (accepted per fixture and style after migration)
 
@@ -182,80 +195,81 @@ Vouch and binding checks:
 
 ### Full table after migration
 
+<!-- generated:after_migration -->
 | fixture | verifier style | permit type | auth method | result | gas |
 |---|---|---|---|---|---|
-| 1 plain EOA -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | old ECDSA key, signed before migration | accepted | 57644 |
+| 1 plain EOA -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | old ECDSA key, signed before migration | accepted | 33342 |
 | 1 plain EOA -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | PQ sig via ERC-1271 | rejected | n/a |
 | 1 plain EOA -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | PQ vouch + dummy sig | rejected | n/a |
-| 1 plain EOA -> PQ | L legacy ECRECOVER | Permit2 SignatureTransfer | old ECDSA key, signed before migration | accepted | 91078 |
+| 1 plain EOA -> PQ | L legacy ECRECOVER | Permit2 SignatureTransfer | old ECDSA key, signed before migration | accepted | 66761 |
 | 1 plain EOA -> PQ | L legacy ECRECOVER | Permit2 SignatureTransfer | PQ sig via ERC-1271 | rejected | n/a |
 | 1 plain EOA -> PQ | L legacy ECRECOVER | Permit2 SignatureTransfer | PQ vouch + dummy sig | rejected | n/a |
-| 1 plain EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit | old ECDSA key, signed before migration | accepted | 78159 |
+| 1 plain EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit | old ECDSA key, signed before migration | accepted | 54792 |
 | 1 plain EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
 | 1 plain EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit | PQ vouch + dummy sig | rejected | n/a |
-| 1 plain EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | accepted | 78472 |
+| 1 plain EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | accepted | 54832 |
 | 1 plain EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | rejected | n/a |
 | 1 plain EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | rejected | n/a |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | old ECDSA key, signed before migration | rejected | n/a |
-| 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ sig via ERC-1271 | accepted | 117574 |
+| 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ sig via ERC-1271 | accepted | 60518 |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ vouch + dummy sig | rejected | n/a |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | old ECDSA key, signed before migration | rejected | n/a |
-| 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ sig via ERC-1271 | accepted | 152568 |
+| 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ sig via ERC-1271 | accepted | 93933 |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ vouch + dummy sig | rejected | n/a |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | old ECDSA key, signed before migration | rejected | n/a |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | PQ vouch + dummy sig | rejected | n/a |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | rejected | n/a |
-| 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | accepted | 142746 |
+| 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | accepted | 81957 |
 | 1 plain EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | rejected | n/a |
 | 1 plain EOA -> PQ | V vouch (model) | Permit2 PermitSingle | old ECDSA key, signed before migration | rejected | n/a |
 | 1 plain EOA -> PQ | V vouch (model) | Permit2 PermitSingle | PQ sig via ERC-1271 | rejected | n/a |
-| 1 plain EOA -> PQ | V vouch (model) | Permit2 PermitSingle | PQ vouch + dummy sig | accepted | 59545 |
+| 1 plain EOA -> PQ | V vouch (model) | Permit2 PermitSingle | PQ vouch + dummy sig | accepted | 35783 |
 | 1 plain EOA -> PQ | V vouch (model) | Permit2 SignatureTransfer | old ECDSA key, signed before migration | rejected | n/a |
 | 1 plain EOA -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ sig via ERC-1271 | rejected | n/a |
-| 1 plain EOA -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ vouch + dummy sig | accepted | 92997 |
+| 1 plain EOA -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ vouch + dummy sig | accepted | 69208 |
 | 1 plain EOA -> PQ | V vouch (model) | ERC-2612 permit | old ECDSA key, signed before migration | rejected | n/a |
 | 1 plain EOA -> PQ | V vouch (model) | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
-| 1 plain EOA -> PQ | V vouch (model) | ERC-2612 permit | PQ vouch + dummy sig | accepted | 80060 |
+| 1 plain EOA -> PQ | V vouch (model) | ERC-2612 permit | PQ vouch + dummy sig | accepted | 57233 |
 | 1 plain EOA -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | rejected | n/a |
 | 1 plain EOA -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | rejected | n/a |
-| 1 plain EOA -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | accepted | 80373 |
-| 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | old ECDSA key, signed before migration | accepted | 57632 |
+| 1 plain EOA -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | accepted | 57273 |
+| 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | old ECDSA key, signed before migration | accepted | 33342 |
 | 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | PQ sig via ERC-1271 | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | PQ vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | Permit2 SignatureTransfer | old ECDSA key, signed before migration | accepted | 91090 |
+| 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | Permit2 SignatureTransfer | old ECDSA key, signed before migration | accepted | 66761 |
 | 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | Permit2 SignatureTransfer | PQ sig via ERC-1271 | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | Permit2 SignatureTransfer | PQ vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit | old ECDSA key, signed before migration | accepted | 78159 |
+| 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit | old ECDSA key, signed before migration | accepted | 54792 |
 | 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit | PQ vouch + dummy sig | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | accepted | 78472 |
+| 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | accepted | 54832 |
 | 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | old ECDSA key, signed before migration | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ sig via ERC-1271 | accepted | 137409 |
+| 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ sig via ERC-1271 | accepted | 60518 |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ vouch + dummy sig | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | old ECDSA key, signed before migration | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ sig via ERC-1271 | accepted | 172618 |
+| 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ sig via ERC-1271 | accepted | 93933 |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ vouch + dummy sig | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | old ECDSA key, signed before migration | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | PQ vouch + dummy sig | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | accepted | 163286 |
+| 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | accepted | 81957 |
 | 2 EIP-7702 EOA -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | V vouch (model) | Permit2 PermitSingle | old ECDSA key, signed before migration | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | V vouch (model) | Permit2 PermitSingle | PQ sig via ERC-1271 | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | V vouch (model) | Permit2 PermitSingle | PQ vouch + dummy sig | accepted | 59545 |
+| 2 EIP-7702 EOA -> PQ | V vouch (model) | Permit2 PermitSingle | PQ vouch + dummy sig | accepted | 35783 |
 | 2 EIP-7702 EOA -> PQ | V vouch (model) | Permit2 SignatureTransfer | old ECDSA key, signed before migration | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ sig via ERC-1271 | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ vouch + dummy sig | accepted | 92997 |
+| 2 EIP-7702 EOA -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ vouch + dummy sig | accepted | 69208 |
 | 2 EIP-7702 EOA -> PQ | V vouch (model) | ERC-2612 permit | old ECDSA key, signed before migration | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | V vouch (model) | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | V vouch (model) | ERC-2612 permit | PQ vouch + dummy sig | accepted | 80060 |
+| 2 EIP-7702 EOA -> PQ | V vouch (model) | ERC-2612 permit | PQ vouch + dummy sig | accepted | 57233 |
 | 2 EIP-7702 EOA -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | rejected | n/a |
 | 2 EIP-7702 EOA -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | rejected | n/a |
-| 2 EIP-7702 EOA -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | accepted | 80373 |
+| 2 EIP-7702 EOA -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | accepted | 57273 |
 | 3 ERC-1271 wallet -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | old ECDSA key, signed before migration | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | PQ sig via ERC-1271 | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | L legacy ECRECOVER | Permit2 PermitSingle | PQ vouch + dummy sig | rejected | n/a |
@@ -269,29 +283,29 @@ Vouch and binding checks:
 | 3 ERC-1271 wallet -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | old ECDSA key, signed before migration | rejected | n/a |
-| 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ sig via ERC-1271 | accepted | 161324 |
+| 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ sig via ERC-1271 | accepted | 60518 |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ vouch + dummy sig | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | old ECDSA key, signed before migration | rejected | n/a |
-| 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ sig via ERC-1271 | accepted | 196771 |
+| 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ sig via ERC-1271 | accepted | 93933 |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ vouch + dummy sig | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | old ECDSA key, signed before migration | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit | PQ vouch + dummy sig | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | rejected | n/a |
-| 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | accepted | 187909 |
+| 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | accepted | 81957 |
 | 3 ERC-1271 wallet -> PQ | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | V vouch (model) | Permit2 PermitSingle | old ECDSA key, signed before migration | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | V vouch (model) | Permit2 PermitSingle | PQ sig via ERC-1271 | rejected | n/a |
-| 3 ERC-1271 wallet -> PQ | V vouch (model) | Permit2 PermitSingle | PQ vouch + dummy sig | accepted | 59545 |
+| 3 ERC-1271 wallet -> PQ | V vouch (model) | Permit2 PermitSingle | PQ vouch + dummy sig | accepted | 35783 |
 | 3 ERC-1271 wallet -> PQ | V vouch (model) | Permit2 SignatureTransfer | old ECDSA key, signed before migration | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ sig via ERC-1271 | rejected | n/a |
-| 3 ERC-1271 wallet -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ vouch + dummy sig | accepted | 92997 |
+| 3 ERC-1271 wallet -> PQ | V vouch (model) | Permit2 SignatureTransfer | PQ vouch + dummy sig | accepted | 69208 |
 | 3 ERC-1271 wallet -> PQ | V vouch (model) | ERC-2612 permit | old ECDSA key, signed before migration | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | V vouch (model) | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
-| 3 ERC-1271 wallet -> PQ | V vouch (model) | ERC-2612 permit | PQ vouch + dummy sig | accepted | 80060 |
+| 3 ERC-1271 wallet -> PQ | V vouch (model) | ERC-2612 permit | PQ vouch + dummy sig | accepted | 57233 |
 | 3 ERC-1271 wallet -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | old ECDSA key, signed before migration | rejected | n/a |
 | 3 ERC-1271 wallet -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | rejected | n/a |
-| 3 ERC-1271 wallet -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | accepted | 80373 |
+| 3 ERC-1271 wallet -> PQ | V vouch (model) | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | accepted | 57273 |
 | 4 PQ default account | L legacy ECRECOVER | Permit2 PermitSingle | PQ sig via ERC-1271 | rejected | n/a |
 | 4 PQ default account | L legacy ECRECOVER | Permit2 PermitSingle | PQ vouch + dummy sig | rejected | n/a |
 | 4 PQ default account | L legacy ECRECOVER | Permit2 SignatureTransfer | PQ sig via ERC-1271 | rejected | n/a |
@@ -300,22 +314,23 @@ Vouch and binding checks:
 | 4 PQ default account | L legacy ECRECOVER | ERC-2612 permit | PQ vouch + dummy sig | rejected | n/a |
 | 4 PQ default account | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | rejected | n/a |
 | 4 PQ default account | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | rejected | n/a |
-| 4 PQ default account | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ sig via ERC-1271 | accepted | 185419 |
+| 4 PQ default account | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ sig via ERC-1271 | accepted | 60518 |
 | 4 PQ default account | M mixed ECRECOVER/1271 | Permit2 PermitSingle | PQ vouch + dummy sig | rejected | n/a |
-| 4 PQ default account | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ sig via ERC-1271 | accepted | 220639 |
+| 4 PQ default account | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ sig via ERC-1271 | accepted | 93933 |
 | 4 PQ default account | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer | PQ vouch + dummy sig | rejected | n/a |
 | 4 PQ default account | M mixed ECRECOVER/1271 | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
 | 4 PQ default account | M mixed ECRECOVER/1271 | ERC-2612 permit | PQ vouch + dummy sig | rejected | n/a |
-| 4 PQ default account | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | accepted | 210269 |
+| 4 PQ default account | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | accepted | 81957 |
 | 4 PQ default account | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | rejected | n/a |
 | 4 PQ default account | V vouch (model) | Permit2 PermitSingle | PQ sig via ERC-1271 | rejected | n/a |
-| 4 PQ default account | V vouch (model) | Permit2 PermitSingle | PQ vouch + dummy sig | accepted | 59545 |
+| 4 PQ default account | V vouch (model) | Permit2 PermitSingle | PQ vouch + dummy sig | accepted | 35783 |
 | 4 PQ default account | V vouch (model) | Permit2 SignatureTransfer | PQ sig via ERC-1271 | rejected | n/a |
-| 4 PQ default account | V vouch (model) | Permit2 SignatureTransfer | PQ vouch + dummy sig | accepted | 92997 |
+| 4 PQ default account | V vouch (model) | Permit2 SignatureTransfer | PQ vouch + dummy sig | accepted | 69208 |
 | 4 PQ default account | V vouch (model) | ERC-2612 permit | PQ sig via ERC-1271 | rejected | n/a |
-| 4 PQ default account | V vouch (model) | ERC-2612 permit | PQ vouch + dummy sig | accepted | 80060 |
+| 4 PQ default account | V vouch (model) | ERC-2612 permit | PQ vouch + dummy sig | accepted | 57233 |
 | 4 PQ default account | V vouch (model) | ERC-2612 permit (bytes sig) | PQ sig via ERC-1271 | rejected | n/a |
-| 4 PQ default account | V vouch (model) | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | accepted | 80373 |
+| 4 PQ default account | V vouch (model) | ERC-2612 permit (bytes sig) | PQ vouch + dummy sig | accepted | 57273 |
+<!-- /generated:after_migration -->
 
 ## Relayed stealth withdrawal (D-413)
 
@@ -334,22 +349,23 @@ stealth account minus both. Rejected rows check that no funds moved.
 in L only (3), the PQ ERC-1271 withdrawal in M through Permit2 witness and ERC-2612 `bytes` (2),
 and the vouch withdrawal in V (3). The old ECDSA withdrawal in L is rejected once the migrated
 stealth account burns the Permit2 nonce (`test_stealthOldEcdsaRejectedOnceNonceInvalidated_Legacy`).
-Gas is the relayer call; the M PQ rows use the mock PQ verifier.
+Gas is the inner relayer call through `GasMeter`; the M PQ rows use the mock PQ verifier.
 
+<!-- generated:stealth_withdraw -->
 | phase | auth method | verifier style | permit type | result | gas |
 |---|---|---|---|---|---|
-| before | ECDSA stealth key | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | accepted | 152028 |
-| before | ECDSA stealth key | L legacy ECRECOVER | ERC-2612 permit | accepted | 143704 |
-| before | ECDSA stealth key | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | accepted | 144313 |
-| before | ECDSA stealth key | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | accepted | 154670 |
-| before | ECDSA stealth key | M mixed ECRECOVER/1271 | ERC-2612 permit | accepted | 146344 |
-| before | ECDSA stealth key | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | accepted | 146956 |
-| before | ECDSA stealth key | V vouch (model) | Permit2 SignatureTransfer + witness | accepted | 157632 |
-| before | ECDSA stealth key | V vouch (model) | ERC-2612 permit | accepted | 149314 |
-| before | ECDSA stealth key | V vouch (model) | ERC-2612 permit (bytes sig) | accepted | 149929 |
-| after | old ECDSA key, signed before migration | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | accepted | 151984 |
-| after | old ECDSA key, signed before migration | L legacy ECRECOVER | ERC-2612 permit | accepted | 143667 |
-| after | old ECDSA key, signed before migration | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | accepted | 144265 |
+| before | ECDSA stealth key | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | accepted | 127335 |
+| before | ECDSA stealth key | L legacy ECRECOVER | ERC-2612 permit | accepted | 119387 |
+| before | ECDSA stealth key | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | accepted | 119712 |
+| before | ECDSA stealth key | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | accepted | 129964 |
+| before | ECDSA stealth key | M mixed ECRECOVER/1271 | ERC-2612 permit | accepted | 122016 |
+| before | ECDSA stealth key | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | accepted | 122341 |
+| before | ECDSA stealth key | V vouch (model) | Permit2 SignatureTransfer + witness | accepted | 132922 |
+| before | ECDSA stealth key | V vouch (model) | ERC-2612 permit | accepted | 124974 |
+| before | ECDSA stealth key | V vouch (model) | ERC-2612 permit (bytes sig) | accepted | 125299 |
+| after | old ECDSA key, signed before migration | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | accepted | 127335 |
+| after | old ECDSA key, signed before migration | L legacy ECRECOVER | ERC-2612 permit | accepted | 119387 |
+| after | old ECDSA key, signed before migration | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | accepted | 119712 |
 | after | old ECDSA key, signed before migration | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | rejected | n/a |
 | after | old ECDSA key, signed before migration | M mixed ECRECOVER/1271 | ERC-2612 permit | rejected | n/a |
 | after | old ECDSA key, signed before migration | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | rejected | n/a |
@@ -359,9 +375,9 @@ Gas is the relayer call; the M PQ rows use the mock PQ verifier.
 | after | PQ sig via ERC-1271 | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | rejected | n/a |
 | after | PQ sig via ERC-1271 | L legacy ECRECOVER | ERC-2612 permit | rejected | n/a |
 | after | PQ sig via ERC-1271 | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | rejected | n/a |
-| after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | accepted | 212433 |
+| after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | accepted | 155921 |
 | after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | ERC-2612 permit | rejected | n/a |
-| after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | accepted | 205950 |
+| after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | accepted | 148193 |
 | after | PQ sig via ERC-1271 | V vouch (model) | Permit2 SignatureTransfer + witness | rejected | n/a |
 | after | PQ sig via ERC-1271 | V vouch (model) | ERC-2612 permit | rejected | n/a |
 | after | PQ sig via ERC-1271 | V vouch (model) | ERC-2612 permit (bytes sig) | rejected | n/a |
@@ -371,6 +387,48 @@ Gas is the relayer call; the M PQ rows use the mock PQ verifier.
 | after | PQ vouch + dummy sig | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | rejected | n/a |
 | after | PQ vouch + dummy sig | M mixed ECRECOVER/1271 | ERC-2612 permit | rejected | n/a |
 | after | PQ vouch + dummy sig | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | rejected | n/a |
-| after | PQ vouch + dummy sig | V vouch (model) | Permit2 SignatureTransfer + witness | accepted | 153891 |
-| after | PQ vouch + dummy sig | V vouch (model) | ERC-2612 permit | accepted | 145568 |
-| after | PQ vouch + dummy sig | V vouch (model) | ERC-2612 permit (bytes sig) | accepted | 146166 |
+| after | PQ vouch + dummy sig | V vouch (model) | Permit2 SignatureTransfer + witness | accepted | 129782 |
+| after | PQ vouch + dummy sig | V vouch (model) | ERC-2612 permit | accepted | 121828 |
+| after | PQ vouch + dummy sig | V vouch (model) | ERC-2612 permit (bytes sig) | accepted | 122153 |
+<!-- /generated:stealth_withdraw -->
+
+## Fuzz, symbolic checks and machine readable matrix (D-414)
+
+### Property
+
+No combination of permit fields and vouch state makes a permit valid for a signer unless, for the
+exact digest the verifier checks, (a) the real ECRECOVER returns the signer, or (b) the signer has
+code and its ERC-1271 `isValidSignature` returns the magic value, or (c) the signer vouched for
+exactly that digest in the local `VouchRegistry` model.
+
+| check | what is fuzzed or symbolic | result |
+|---|---|---|
+| `testFuzz_sigCheckNeedsEcdsaOr1271OrVouch` (test/Fuzz.t.sol) | style; signer (fixtures 1 to 3 each migrated or not, native PQ account, attacker wallet, free ECDSA key, arbitrary address); digest; up to three vouches by any actor for the exact digest, a one bit near miss or an unrelated hash; signature (raw bytes, ECDSA by any pool key, high-s ECDSA twin, dummy naming any actor, dummy with v, s or high r bits corrupted or one byte short, PQ ERC-1271 signature) | 2000 runs, pass. Asserts the property and the exact per style rule |
+| `testFuzz_permitNeedsEcdsaOr1271OrVouch` (test/Fuzz.t.sol) | style; permit type (Permit2 PermitSingle, Permit2 SignatureTransfer, ERC-2612, ERC-2612 `bytes`); owner and migration state; spender, amount, deadline, nonce, expiration; one field (amount, spender, deadline, nonce, chain id) changed between the signed and the submitted permit; expiry; authorisation (ECDSA, PQ ERC-1271, vouch plus dummy naming owner or actor, raw bytes) by the owner or any other actor; one extra vouch for the signed digest, the submitted digest or an unrelated hash | 2000 runs, pass. Asserts the property and that the outcome equals the oracle on the submitted digest |
+| `test_fuzzBodiesReachAccept` (test/Fuzz.t.sol) | the permit fuzz body with fixed legitimate inputs, four permit types | ECDSA (L), vouch (V) and PQ ERC-1271 (M, not ERC-2612 `v,r,s`) accepted, so the fuzz body is not vacuous |
+| `check_legacyNeedsEcdsa` (test/symbolic/SigCheckSymbolic.t.sol, Halmos) | symbolic digest, signer, v, r, s and one vouched hash | pass: L accepts only when ECRECOVER returns the signer |
+| `check_vouchNeedsEcdsaOrExactVouch` (Halmos) | same | pass: V accepts only for ECRECOVER returning the signer, or for the vouching account and exactly the vouched hash |
+
+Fuzz seed is fixed in `foundry.toml` (`seed = "0xd414"`, `runs = 2000`), so reruns are
+reproducible. Halmos treats ECRECOVER as an uninterpreted function, so the two symbolic checks hold
+for any ECRECOVER behaviour; style M calls an arbitrary contract and is covered by the fuzz only.
+
+Sensitivity, measured once in D-414 by editing `src/verifiers/SigCheck.sol` locally and reverting
+the edit afterwards:
+
+| mutant | caught by |
+|---|---|
+| V also accepts the dummy when the signer vouched for the digest with its last bit flipped | `testFuzz_sigCheckNeedsEcdsaOr1271OrVouch` and Halmos `check_vouchNeedsEcdsaOrExactVouch` (the permit level fuzz did not catch this one: its near miss digests come from changed fields, not from a one bit flip) |
+| L and V accept any non zero ECRECOVER result instead of only the signer | both fuzz tests |
+
+In one instrumented local run of 2000 cases each, 87 permit fuzz cases and 71 SigCheck fuzz cases
+were accepted, the rest rejected. Both directions of the rule are exercised.
+
+### docs/matrix.json
+
+The four matrix tests write their rows to `docs/matrix/*.json` in the same loop that writes the
+markdown tables. `python3 -I scripts/matrix.py build` merges them into `docs/matrix.json` (rows as
+objects, accepted and total counts, the gas label). `python3 -I scripts/matrix.py check` fails if
+`docs/matrix.json` differs from the fragments, if any generated `docs/*-table.md` or any marked
+table in this file or in `README.md` differs from `docs/matrix.json`, if an accepted count
+(27 of 54, 36 of 132, 17 of 36) is missing, or if an em or en dash appears.

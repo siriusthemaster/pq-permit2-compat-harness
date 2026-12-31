@@ -1,0 +1,1927 @@
+{
+  "author": "Sirius (@siriusthemaster)",
+  "generated_by": "forge test, then python3 -I scripts/matrix.py build",
+  "gas_label": "local Foundry EVM, measured. Execution gas of one inner CALL, read with gasleft() inside test/utils/GasMeter.sol (warm target, no 21000 base cost, no calldata cost). forge 1.10.1, solc 0.8.28, optimizer 200 runs, evm_version prague. Not mainnet receipts. Rows that run a PQ check through ERC-1271 use MockPqVerifier, so their gas is mock verifier gas. Vouch rows exclude the separate vouch call. Rejected rows have gas null.",
+  "sections": {
+    "baseline": {
+      "title": "Baseline: before any PQ migration",
+      "source": "test/Baseline.t.sol test_baselineMatrix",
+      "columns": [
+        {
+          "key": "fixture",
+          "title": "fixture"
+        },
+        {
+          "key": "verifier_style",
+          "title": "verifier style"
+        },
+        {
+          "key": "permit_type",
+          "title": "permit type"
+        },
+        {
+          "key": "auth_method",
+          "title": "auth method"
+        },
+        {
+          "key": "result",
+          "title": "result"
+        },
+        {
+          "key": "gas",
+          "title": "gas"
+        }
+      ],
+      "rows": [
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 33342
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 66761
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 54792
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 35971
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 69390
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 57421
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 38929
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 72348
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 60379
+        },
+        {
+          "fixture": "1 plain EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 33342
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 66761
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 54792
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 40458
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 73877
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 61861
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 38929
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "accepted",
+          "gas": 35783
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 72348
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "accepted",
+          "gas": 69208
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 60379
+        },
+        {
+          "fixture": "2 EIP-7702 EOA",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57233
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 37877
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 71296
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "accepted",
+          "gas": 59280
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "ECDSA key",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "vouch + dummy sig",
+          "result": "accepted",
+          "gas": 35783
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "ECDSA key",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "vouch + dummy sig",
+          "result": "accepted",
+          "gas": 69208
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "ECDSA key",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57233
+        }
+      ],
+      "accepted": 27,
+      "total": 54
+    },
+    "after_migration": {
+      "title": "After migration to the PQ default account",
+      "source": "test/AfterMigration.t.sol test_afterMigrationMatrix",
+      "columns": [
+        {
+          "key": "fixture",
+          "title": "fixture"
+        },
+        {
+          "key": "verifier_style",
+          "title": "verifier style"
+        },
+        {
+          "key": "permit_type",
+          "title": "permit type"
+        },
+        {
+          "key": "auth_method",
+          "title": "auth method"
+        },
+        {
+          "key": "result",
+          "title": "result"
+        },
+        {
+          "key": "gas",
+          "title": "gas"
+        }
+      ],
+      "rows": [
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "accepted",
+          "gas": 33342
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "accepted",
+          "gas": 66761
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "accepted",
+          "gas": 54792
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "accepted",
+          "gas": 54832
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 60518
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 93933
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 81957
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 35783
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 69208
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57233
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "1 plain EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57273
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "accepted",
+          "gas": 33342
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "accepted",
+          "gas": 66761
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "accepted",
+          "gas": 54792
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "accepted",
+          "gas": 54832
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 60518
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 93933
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 81957
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 35783
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 69208
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57233
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "2 EIP-7702 EOA -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57273
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 60518
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 93933
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 81957
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 35783
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 69208
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57233
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "old ECDSA key, signed before migration",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "3 ERC-1271 wallet -> PQ",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57273
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 60518
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 93933
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "accepted",
+          "gas": 81957
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 PermitSingle",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 35783
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 69208
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57233
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ sig via ERC-1271",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "fixture": "4 PQ default account",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "auth_method": "PQ vouch + dummy sig",
+          "result": "accepted",
+          "gas": 57273
+        }
+      ],
+      "accepted": 36,
+      "total": 132
+    },
+    "stealth_withdraw": {
+      "title": "Relayed stealth withdrawal, before and after migration",
+      "source": "test/StealthWithdraw.t.sol test_stealthWithdrawMatrix",
+      "columns": [
+        {
+          "key": "phase",
+          "title": "phase"
+        },
+        {
+          "key": "auth_method",
+          "title": "auth method"
+        },
+        {
+          "key": "verifier_style",
+          "title": "verifier style"
+        },
+        {
+          "key": "permit_type",
+          "title": "permit type"
+        },
+        {
+          "key": "result",
+          "title": "result"
+        },
+        {
+          "key": "gas",
+          "title": "gas"
+        }
+      ],
+      "rows": [
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "accepted",
+          "gas": 127335
+        },
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "result": "accepted",
+          "gas": 119387
+        },
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "accepted",
+          "gas": 119712
+        },
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "accepted",
+          "gas": 129964
+        },
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "result": "accepted",
+          "gas": 122016
+        },
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "accepted",
+          "gas": 122341
+        },
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "accepted",
+          "gas": 132922
+        },
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "result": "accepted",
+          "gas": 124974
+        },
+        {
+          "phase": "before",
+          "auth_method": "ECDSA stealth key",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "accepted",
+          "gas": 125299
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "accepted",
+          "gas": 127335
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "result": "accepted",
+          "gas": 119387
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "accepted",
+          "gas": 119712
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "old ECDSA key, signed before migration",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "accepted",
+          "gas": 155921
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "accepted",
+          "gas": 148193
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ sig via ERC-1271",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "L legacy ECRECOVER",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "M mixed ECRECOVER/1271",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "rejected",
+          "gas": null
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "Permit2 SignatureTransfer + witness",
+          "result": "accepted",
+          "gas": 129782
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit",
+          "result": "accepted",
+          "gas": 121828
+        },
+        {
+          "phase": "after",
+          "auth_method": "PQ vouch + dummy sig",
+          "verifier_style": "V vouch (model)",
+          "permit_type": "ERC-2612 permit (bytes sig)",
+          "result": "accepted",
+          "gas": 122153
+        }
+      ],
+      "accepted": 17,
+      "total": 36
+    },
+    "pq_verify_gas": {
+      "title": "Real PQ verifier gas",
+      "source": "test/RealPqVerifier.t.sol test_realVerifiersAcceptVectorAndMeasureGas",
+      "columns": [
+        {
+          "key": "algorithm",
+          "title": "algorithm"
+        },
+        {
+          "key": "pk_bytes",
+          "title": "pk bytes"
+        },
+        {
+          "key": "sig_bytes",
+          "title": "sig bytes"
+        },
+        {
+          "key": "verify_gas",
+          "title": "verify gas"
+        }
+      ],
+      "rows": [
+        {
+          "algorithm": "leanSPHINCS",
+          "pk_bytes": 40,
+          "sig_bytes": 6772,
+          "verify_gas": 91196
+        },
+        {
+          "algorithm": "SLH-DSA-SHA2-128s",
+          "pk_bytes": 32,
+          "sig_bytes": 7856,
+          "verify_gas": 475301
+        },
+        {
+          "algorithm": "ML-DSA-44",
+          "pk_bytes": 1312,
+          "sig_bytes": 2420,
+          "verify_gas": 3086246
+        }
+      ]
+    }
+  }
+}

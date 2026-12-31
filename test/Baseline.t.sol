@@ -13,6 +13,7 @@ contract BaselineTest is HarnessBase {
         string memory table = string.concat(
             "| fixture | verifier style | permit type | auth method | result | gas |\n", "|---|---|---|---|---|---|\n"
         );
+        string memory json;
         uint256 accepted;
         for (uint256 fi; fi < 3; ++fi) {
             for (uint256 st; st < 3; ++st) {
@@ -24,6 +25,17 @@ contract BaselineTest is HarnessBase {
                         bool want = _expected(Style(st), Fix(fi), Method(m));
                         assertEq(ok, want, _cellName(Style(st), Fix(fi), Kind(k), Method(m)));
                         if (ok) ++accepted;
+                        json = _jappend(
+                            json,
+                            _jrow(
+                                fixtures[fi].label,
+                                _styleName(Style(st)),
+                                _kindName(Kind(k)),
+                                _methodName(Method(m)),
+                                ok,
+                                gasUsed
+                            )
+                        );
                         table = string.concat(
                             table,
                             "| ",
@@ -46,6 +58,7 @@ contract BaselineTest is HarnessBase {
         }
         assertEq(accepted, 27, "accepted cell count");
         vm.writeFile("docs/baseline-table.md", table);
+        _jwrite("docs/matrix/baseline.json", json);
     }
 
     /// @dev Positive cells also check the on-chain effect, not just a non-reverting call.

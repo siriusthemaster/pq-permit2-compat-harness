@@ -15,6 +15,7 @@ contract AfterMigrationTest is MigrationBase {
         string memory table = string.concat(
             "| fixture | verifier style | permit type | auth method | result | gas |\n", "|---|---|---|---|---|---|\n"
         );
+        string memory json;
         uint256 accepted;
         uint256 rows;
         for (uint256 fi; fi < 4; ++fi) {
@@ -37,6 +38,17 @@ contract AfterMigrationTest is MigrationBase {
                         assertEq(ok, _expectedAfter(Style(st), fi, Kind(k), AMethod(m)), cell);
                         if (ok) ++accepted;
                         ++rows;
+                        json = _jappend(
+                            json,
+                            _jrow(
+                                _label(fi),
+                                _styleName(Style(st)),
+                                _kindName(Kind(k)),
+                                _aMethodName(AMethod(m)),
+                                ok,
+                                gasUsed
+                            )
+                        );
                         table = string.concat(
                             table,
                             "| ",
@@ -54,6 +66,7 @@ contract AfterMigrationTest is MigrationBase {
         assertEq(rows, 132, "row count");
         assertEq(accepted, 36, "accepted cell count");
         vm.writeFile("docs/after-migration-table.md", table);
+        _jwrite("docs/matrix/after-migration.json", json);
     }
 
     function test_migrationKeepsAddressBalanceAndApprovals() public {

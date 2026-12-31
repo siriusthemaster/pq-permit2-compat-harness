@@ -230,10 +230,7 @@ abstract contract MigrationBase is HarnessBase {
                 StealthWithdrawRelayer.withdraw2612Bytes, (stealth, envs[uint256(st)].token, deadline, w, sig)
             );
         }
-        vm.prank(relayerOp);
-        uint256 g = gasleft();
-        (ok,) = address(relayer).call(data);
-        gasUsed = g - gasleft();
+        (ok, gasUsed) = meter.measure(address(relayer), data, relayerOp);
     }
 
     function _runStealth(Style st, SKind k, SPhase p) internal returns (bool ok, uint256 gasUsed) {
@@ -263,6 +260,15 @@ abstract contract MigrationBase is HarnessBase {
         return k == SKind.Permit2Witness
             ? "Permit2 SignatureTransfer + witness"
             : k == SKind.Erc2612 ? "ERC-2612 permit" : "ERC-2612 permit (bytes sig)";
+    }
+
+    /// @dev The auth method half of _sPhaseName, for the JSON rows.
+    function _sAuthName(SPhase p) internal pure returns (string memory) {
+        return p == SPhase.BeforeEcdsa
+            ? "ECDSA stealth key"
+            : p == SPhase.AfterOldEcdsa
+                ? "old ECDSA key, signed before migration"
+                : p == SPhase.AfterPq1271 ? "PQ sig via ERC-1271" : "PQ vouch + dummy sig";
     }
 
     function _sPhaseName(SPhase p) internal pure returns (string memory) {

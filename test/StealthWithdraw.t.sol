@@ -14,6 +14,7 @@ contract StealthWithdrawTest is MigrationBase {
         string memory table = string.concat(
             "| phase | auth method | verifier style | permit type | result | gas |\n", "|---|---|---|---|---|---|\n"
         );
+        string memory json;
         uint256 accepted;
         for (uint256 p; p < 4; ++p) {
             for (uint256 st; st < 3; ++st) {
@@ -34,6 +35,17 @@ contract StealthWithdrawTest is MigrationBase {
                         assertEq(envs[st].token.balanceOf(stealth), START_BALANCE, "no funds moved");
                     }
                     vm.revertToState(snap);
+                    json = _jappend(
+                        json,
+                        _jrow(
+                            p == 0 ? "before" : "after",
+                            _sAuthName(SPhase(p)),
+                            _styleName(Style(st)),
+                            _sKindName(SKind(k)),
+                            ok,
+                            gasUsed
+                        )
+                    );
                     table = string.concat(
                         table,
                         "| ",
@@ -50,6 +62,7 @@ contract StealthWithdrawTest is MigrationBase {
         // before: 9 of 9; after old ECDSA: L only (3); PQ 1271: M without v,r,s (2); vouch: V (3)
         assertEq(accepted, 17, "accepted cell count");
         vm.writeFile("docs/stealth-withdraw-table.md", table);
+        _jwrite("docs/matrix/stealth-withdraw.json", json);
     }
 
     /// @dev The Permit2 witness binds recipient, amount, fee and feeTo: a relayer that changes

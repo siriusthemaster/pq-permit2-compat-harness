@@ -6,6 +6,7 @@ import {PqAlg} from "../src/interfaces/IPqVerifier.sol";
 import {RealPqAdapter} from "../src/verifiers/RealPqAdapter.sol";
 import {PqDefaultAccount} from "../src/fixtures/PqDefaultAccount.sol";
 import {VouchRegistry} from "../src/verifiers/VouchRegistry.sol";
+import {GasMeter} from "./utils/GasMeter.sol";
 
 /// @author Sirius (@siriusthemaster)
 /// @notice The PQ default account's verifier interface wired to the real EVM verifier runtimes
@@ -22,6 +23,7 @@ contract RealPqVerifierTest is Test {
     address constant MATRIX3 = 0xB14402f07A897109776c2b40042De73d8d5635E3;
 
     RealPqAdapter adapter;
+    GasMeter meter;
     bytes32 message;
     bytes[3] pks;
     bytes[3] sigs;
@@ -33,6 +35,7 @@ contract RealPqVerifierTest is Test {
         _etch(FORWARD2, "test/vectors/bytecode/MLDSAForward2.hex");
         _etch(MATRIX3, "test/vectors/bytecode/MLDSA44Matrix3.hex");
         adapter = new RealPqAdapter(LEAN, SLH, ML_STANDALONE);
+        meter = new GasMeter();
 
         string memory json = vm.readFile("test/vectors/pq-vector.json");
         message = vm.parseJsonBytes32(json, ".bound");
@@ -46,13 +49,15 @@ contract RealPqVerifierTest is Test {
 
     function test_realVerifiersAcceptVectorAndMeasureGas() public {
         string memory table = "| algorithm | pk bytes | sig bytes | verify gas |\n|---|---|---|---|\n";
+        string memory json;
         for (uint8 alg; alg < 3; ++alg) {
             assertEq(pks[alg].length, PqAlg.pkLen(alg), "pk length");
             assertEq(sigs[alg].length, PqAlg.sigLen(alg), "sig length");
-            uint256 g = gasleft();
-            bool ok = adapter.verify(alg, pks[alg], message, sigs[alg]);
-            uint256 used = g - gasleft();
-            assertTrue(ok, PqAlg.name(alg));
+            (bool called, uint256 used) = meter.measure(
+                address(adapter), abi.encodeCall(RealPqAdapter.verify, (alg, pks[alg], message, sigs[alg])), address(0)
+            );
+            assertTrue(called, PqAlg.name(alg));
+            assertTrue(adapter.verify(alg, pks[alg], message, sigs[alg]), PqAlg.name(alg));
             table = string.concat(
                 table,
                 "| ",
@@ -65,8 +70,21 @@ contract RealPqVerifierTest is Test {
                 vm.toString(used),
                 " |\n"
             );
+            string memory row = string.concat(
+                "[\"",
+                PqAlg.name(alg),
+                "\",",
+                vm.toString(pks[alg].length),
+                ",",
+                vm.toString(sigs[alg].length),
+                ",",
+                vm.toString(used),
+                "]"
+            );
+            json = alg == 0 ? string.concat("  ", row) : string.concat(json, ",\n  ", row);
         }
         vm.writeFile("docs/pq-verify-gas.md", table);
+        vm.writeFile("docs/matrix/pq-verify-gas.json", string.concat("{\"rows\": [\n", json, "\n]}\n"));
     }
 
     function test_realVerifiersRejectMutations() public view {

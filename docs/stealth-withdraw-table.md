@@ -1,17 +1,17 @@
 | phase | auth method | verifier style | permit type | result | gas |
 |---|---|---|---|---|---|
-| before | ECDSA stealth key | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | accepted | 152069 |
-| before | ECDSA stealth key | L legacy ECRECOVER | ERC-2612 permit | accepted | 143704 |
-| before | ECDSA stealth key | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | accepted | 144313 |
-| before | ECDSA stealth key | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | accepted | 154711 |
-| before | ECDSA stealth key | M mixed ECRECOVER/1271 | ERC-2612 permit | accepted | 146344 |
-| before | ECDSA stealth key | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | accepted | 146956 |
-| before | ECDSA stealth key | V vouch (model) | Permit2 SignatureTransfer + witness | accepted | 157673 |
-| before | ECDSA stealth key | V vouch (model) | ERC-2612 permit | accepted | 149314 |
-| before | ECDSA stealth key | V vouch (model) | ERC-2612 permit (bytes sig) | accepted | 149929 |
-| after | old ECDSA key, signed before migration | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | accepted | 152025 |
-| after | old ECDSA key, signed before migration | L legacy ECRECOVER | ERC-2612 permit | accepted | 143667 |
-| after | old ECDSA key, signed before migration | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | accepted | 144265 |
+| before | ECDSA stealth key | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | accepted | 127335 |
+| before | ECDSA stealth key | L legacy ECRECOVER | ERC-2612 permit | accepted | 119387 |
+| before | ECDSA stealth key | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | accepted | 119712 |
+| before | ECDSA stealth key | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | accepted | 129964 |
+| before | ECDSA stealth key | M mixed ECRECOVER/1271 | ERC-2612 permit | accepted | 122016 |
+| before | ECDSA stealth key | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | accepted | 122341 |
+| before | ECDSA stealth key | V vouch (model) | Permit2 SignatureTransfer + witness | accepted | 132922 |
+| before | ECDSA stealth key | V vouch (model) | ERC-2612 permit | accepted | 124974 |
+| before | ECDSA stealth key | V vouch (model) | ERC-2612 permit (bytes sig) | accepted | 125299 |
+| after | old ECDSA key, signed before migration | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | accepted | 127335 |
+| after | old ECDSA key, signed before migration | L legacy ECRECOVER | ERC-2612 permit | accepted | 119387 |
+| after | old ECDSA key, signed before migration | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | accepted | 119712 |
 | after | old ECDSA key, signed before migration | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | rejected | n/a |
 | after | old ECDSA key, signed before migration | M mixed ECRECOVER/1271 | ERC-2612 permit | rejected | n/a |
 | after | old ECDSA key, signed before migration | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | rejected | n/a |
@@ -21,9 +21,9 @@
 | after | PQ sig via ERC-1271 | L legacy ECRECOVER | Permit2 SignatureTransfer + witness | rejected | n/a |
 | after | PQ sig via ERC-1271 | L legacy ECRECOVER | ERC-2612 permit | rejected | n/a |
 | after | PQ sig via ERC-1271 | L legacy ECRECOVER | ERC-2612 permit (bytes sig) | rejected | n/a |
-| after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | accepted | 212474 |
+| after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | accepted | 155921 |
 | after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | ERC-2612 permit | rejected | n/a |
-| after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | accepted | 205950 |
+| after | PQ sig via ERC-1271 | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | accepted | 148193 |
 | after | PQ sig via ERC-1271 | V vouch (model) | Permit2 SignatureTransfer + witness | rejected | n/a |
 | after | PQ sig via ERC-1271 | V vouch (model) | ERC-2612 permit | rejected | n/a |
 | after | PQ sig via ERC-1271 | V vouch (model) | ERC-2612 permit (bytes sig) | rejected | n/a |
@@ -33,6 +33,6 @@
 | after | PQ vouch + dummy sig | M mixed ECRECOVER/1271 | Permit2 SignatureTransfer + witness | rejected | n/a |
 | after | PQ vouch + dummy sig | M mixed ECRECOVER/1271 | ERC-2612 permit | rejected | n/a |
 | after | PQ vouch + dummy sig | M mixed ECRECOVER/1271 | ERC-2612 permit (bytes sig) | rejected | n/a |
-| after | PQ vouch + dummy sig | V vouch (model) | Permit2 SignatureTransfer + witness | accepted | 153932 |
-| after | PQ vouch + dummy sig | V vouch (model) | ERC-2612 permit | accepted | 145568 |
-| after | PQ vouch + dummy sig | V vouch (model) | ERC-2612 permit (bytes sig) | accepted | 146166 |
+| after | PQ vouch + dummy sig | V vouch (model) | Permit2 SignatureTransfer + witness | accepted | 129782 |
+| after | PQ vouch + dummy sig | V vouch (model) | ERC-2612 permit | accepted | 121828 |
+| after | PQ vouch + dummy sig | V vouch (model) | ERC-2612 permit (bytes sig) | accepted | 122153 |
