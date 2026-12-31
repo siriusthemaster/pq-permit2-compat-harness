@@ -37,7 +37,8 @@ contract RealPqAdapter is IPqVerifier {
                 return false;
             }
         }
-        return _wordOne(alg == PqAlg.SLH ? slh : mldsa, abi.encodePacked(pk, sig, message));
+        // pk and sig lengths are fixed per alg (checked above), so the concatenation is unambiguous.
+        return _wordOne(alg == PqAlg.SLH ? slh : mldsa, bytes.concat(pk, sig, message));
     }
 
     function _wordOne(address target, bytes memory input) private view returns (bool) {

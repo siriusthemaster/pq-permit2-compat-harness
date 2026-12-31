@@ -30,6 +30,8 @@ contract StealthWithdrawRelayer {
 
     MockPermit2 public immutable permit2;
 
+    error TransferFailed();
+
     event Withdrawn(address indexed stealth, address indexed recipient, uint256 amount, uint256 fee, address feeTo);
 
     constructor(MockPermit2 permit2_) {
@@ -57,8 +59,8 @@ contract StealthWithdrawRelayer {
             WITNESS_TYPE_STRING,
             signature
         );
-        MockERC20Permit(token).transfer(w.recipient, w.amount);
-        if (w.fee != 0) MockERC20Permit(token).transfer(w.feeTo, w.fee);
+        if (!MockERC20Permit(token).transfer(w.recipient, w.amount)) revert TransferFailed();
+        if (w.fee != 0 && !MockERC20Permit(token).transfer(w.feeTo, w.fee)) revert TransferFailed();
         emit Withdrawn(stealth, w.recipient, w.amount, w.fee, w.feeTo);
     }
 
@@ -72,7 +74,11 @@ contract StealthWithdrawRelayer {
         bytes32 s
     ) external {
         token.permit(stealth, address(this), w.amount + w.fee, deadline, v, r, s);
+        // Intentional: this ERC-2612 path does not bind recipient or fee split, which is the
+        // weakness the harness demonstrates (see test_erc2612PathDoesNotBindRecipient).
+        // slither-disable-next-line arbitrary-send-erc20-permit,arbitrary-send-erc20,unchecked-transfer
         token.transferFrom(stealth, w.recipient, w.amount);
+        // slither-disable-next-line arbitrary-send-erc20-permit,arbitrary-send-erc20,unchecked-transfer
         if (w.fee != 0) token.transferFrom(stealth, w.feeTo, w.fee);
         emit Withdrawn(stealth, w.recipient, w.amount, w.fee, w.feeTo);
     }
@@ -87,7 +93,10 @@ contract StealthWithdrawRelayer {
         bytes calldata signature
     ) external {
         token.permit(stealth, address(this), w.amount + w.fee, deadline, signature);
+        // Intentional: same unbound ERC-2612 path as withdraw2612, kept to show the difference.
+        // slither-disable-next-line arbitrary-send-erc20-permit,arbitrary-send-erc20,unchecked-transfer
         token.transferFrom(stealth, w.recipient, w.amount);
+        // slither-disable-next-line arbitrary-send-erc20-permit,arbitrary-send-erc20,unchecked-transfer
         if (w.fee != 0) token.transferFrom(stealth, w.feeTo, w.fee);
         emit Withdrawn(stealth, w.recipient, w.amount, w.fee, w.feeTo);
     }

@@ -118,6 +118,8 @@ contract MockPermit2 {
                 a.amount -= amount;
             }
         }
+        // As in Permit2: `from` granted this allowance to msg.sender, checked above.
+        // slither-disable-next-line arbitrary-send-erc20,unchecked-transfer
         MockERC20Permit(token).transferFrom(from, to, amount);
     }
 
@@ -146,6 +148,8 @@ contract MockPermit2 {
         );
         _verify(owner, structHash, signature);
 
+        // As in Permit2: `owner` is authorised by the signature checked above.
+        // slither-disable-next-line arbitrary-send-erc20,unchecked-transfer
         MockERC20Permit(permit_.permitted.token)
             .transferFrom(owner, transferDetails.to, transferDetails.requestedAmount);
     }
@@ -177,6 +181,8 @@ contract MockPermit2 {
         );
         _verify(owner, structHash, signature);
 
+        // As in Permit2: `owner` is authorised by the signature checked above.
+        // slither-disable-next-line arbitrary-send-erc20,unchecked-transfer
         MockERC20Permit(permit_.permitted.token)
             .transferFrom(owner, transferDetails.to, transferDetails.requestedAmount);
     }
