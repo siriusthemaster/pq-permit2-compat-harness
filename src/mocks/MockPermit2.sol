@@ -63,6 +63,8 @@ contract MockPermit2 {
     bytes32 public constant PERMIT_TRANSFER_FROM_TYPEHASH = keccak256(
         "PermitTransferFrom(TokenPermissions permitted,address spender,uint256 nonce,uint256 deadline)TokenPermissions(address token,uint256 amount)"
     );
+    string public constant PERMIT_WITNESS_TRANSFER_FROM_TYPEHASH_STUB =
+        "PermitWitnessTransferFrom(TokenPermissions permitted,address spender,uint256 nonce,uint256 deadline,";
     bytes32 internal constant DOMAIN_TYPEHASH =
         keccak256("EIP712Domain(string name,uint256 chainId,address verifyingContract)");
     bytes32 internal constant NAME_HASH = keccak256("Permit2");
@@ -146,6 +148,51 @@ contract MockPermit2 {
 
         MockERC20Permit(permit_.permitted.token)
             .transferFrom(owner, transferDetails.to, transferDetails.requestedAmount);
+    }
+
+    /// @notice SignatureTransfer with a witness, as in Uniswap Permit2: the signed struct also
+    ///         commits to `witness` under the caller supplied type string (added in D-413).
+    function permitWitnessTransferFrom(
+        PermitTransferFrom calldata permit_,
+        SignatureTransferDetails calldata transferDetails,
+        address owner,
+        bytes32 witness,
+        string calldata witnessTypeString,
+        bytes calldata signature
+    ) external {
+        if (block.timestamp > permit_.deadline) revert SignatureExpired(permit_.deadline);
+        if (transferDetails.requestedAmount > permit_.permitted.amount) revert InvalidAmount(permit_.permitted.amount);
+        _useUnorderedNonce(owner, permit_.nonce);
+
+        bytes32 typeHash = keccak256(abi.encodePacked(PERMIT_WITNESS_TRANSFER_FROM_TYPEHASH_STUB, witnessTypeString));
+        bytes32 structHash = keccak256(
+            abi.encode(
+                typeHash,
+                keccak256(abi.encode(TOKEN_PERMISSIONS_TYPEHASH, permit_.permitted)),
+                msg.sender,
+                permit_.nonce,
+                permit_.deadline,
+                witness
+            )
+        );
+        _verify(owner, structHash, signature);
+
+        MockERC20Permit(permit_.permitted.token)
+            .transferFrom(owner, transferDetails.to, transferDetails.requestedAmount);
+    }
+
+    // ---------------------------------------------------------------- nonce invalidation
+
+    /// @notice As in Permit2: the owner burns unordered nonces (bits set in `mask`).
+    function invalidateUnorderedNonces(uint256 wordPos, uint256 mask) external {
+        nonceBitmap[msg.sender][wordPos] |= mask;
+    }
+
+    /// @notice As in Permit2: the owner moves the ordered allowance nonce forward.
+    function invalidateNonces(address token, address spender_, uint48 newNonce) external {
+        PackedAllowance storage a = allowance[msg.sender][token][spender_];
+        if (newNonce <= a.nonce || newNonce - a.nonce > type(uint16).max) revert InvalidNonce();
+        a.nonce = newNonce;
     }
 
     // ---------------------------------------------------------------- internal

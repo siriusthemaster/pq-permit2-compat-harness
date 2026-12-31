@@ -77,10 +77,23 @@ contract MockERC20Permit {
     function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s)
         external
     {
+        _permit(owner, spender, value, deadline, abi.encodePacked(r, s, v));
+    }
+
+    /// @notice ERC-2612 with a `bytes` signature (the overload some tokens add for ERC-1271
+    ///         wallets). The only way a signature longer than 65 bytes, such as a PQ
+    ///         signature, can reach an ERC-1271 check through ERC-2612 (added in D-413).
+    function permit(address owner, address spender, uint256 value, uint256 deadline, bytes calldata signature)
+        external
+    {
+        _permit(owner, spender, value, deadline, signature);
+    }
+
+    function _permit(address owner, address spender, uint256 value, uint256 deadline, bytes memory signature) internal {
         if (block.timestamp > deadline) revert ERC2612ExpiredSignature(deadline);
         bytes32 structHash = keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, value, nonces[owner], deadline));
         bytes32 digest = keccak256(abi.encodePacked("\x19\x01", DOMAIN_SEPARATOR(), structHash));
-        if (!SigCheck.isValid(style, registry, owner, digest, abi.encodePacked(r, s, v))) {
+        if (!SigCheck.isValid(style, registry, owner, digest, signature)) {
             revert ERC2612InvalidSigner(owner);
         }
         unchecked {

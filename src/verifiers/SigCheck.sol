@@ -22,7 +22,9 @@ enum Style {
 ///         v = 0 is never valid for the real precompile (it needs 27 or 28), so the dummy
 ///         can never collide with a real ECDSA signature. If the registry says the signer
 ///         vouched for exactly this hash, the model returns the signer, otherwise address(0).
-///         Every other input goes to the real ECRECOVER unchanged.
+///         Every other input goes to the real ECRECOVER. Migration rule (D-413): if the real
+///         ECRECOVER result is an address that retired its ECDSA path, the model returns
+///         address(0).
 library ModelEcrecover {
     function recover(VouchRegistry registry, bytes32 hash, uint8 v, bytes32 r, bytes32 s)
         internal
@@ -35,7 +37,9 @@ library ModelEcrecover {
             if (signer != address(0) && registry.isVouched(signer, hash)) return signer;
             return address(0);
         }
-        return ecrecover(hash, v, r, s);
+        address recovered = ecrecover(hash, v, r, s);
+        if (recovered != address(0) && registry.isEcdsaRetired(recovered)) return address(0);
+        return recovered;
     }
 
     /// @notice The fixed dummy signature for `signer` in 65 byte r || s || v layout.

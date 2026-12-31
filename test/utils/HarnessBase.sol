@@ -17,7 +17,8 @@ abstract contract HarnessBase is Test {
     enum Kind {
         Permit2Single,
         Permit2Transfer,
-        Erc2612
+        Erc2612,
+        Erc2612Bytes // D-413: ERC-2612 `bytes signature` overload, used by the after-migration rows
     }
 
     enum Method {
@@ -128,7 +129,7 @@ abstract contract HarnessBase is Test {
         view
         returns (bytes32)
     {
-        if (k == Kind.Erc2612) {
+        if (k == Kind.Erc2612 || k == Kind.Erc2612Bytes) {
             bytes32 domain = keccak256(
                 abi.encode(T_DOMAIN_2612, keccak256("Harness Token"), keccak256("1"), chainId, address(e.token))
             );
@@ -208,7 +209,21 @@ abstract contract HarnessBase is Test {
         if (k == Kind.Erc2612) {
             (bytes32 r, bytes32 s, uint8 v) = _split(sig);
             target = address(e.token);
-            data = abi.encodeCall(MockERC20Permit.permit, (owner, spender, amount, deadline, v, r, s));
+            data = abi.encodeWithSignature(
+                "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+                owner,
+                spender,
+                amount,
+                deadline,
+                v,
+                r,
+                s
+            );
+        } else if (k == Kind.Erc2612Bytes) {
+            target = address(e.token);
+            data = abi.encodeWithSignature(
+                "permit(address,address,uint256,uint256,bytes)", owner, spender, amount, deadline, sig
+            );
         } else if (k == Kind.Permit2Single) {
             target = address(e.permit2);
             MockPermit2.PermitSingle memory p = MockPermit2.PermitSingle(
@@ -277,7 +292,9 @@ abstract contract HarnessBase is Test {
     function _kindName(Kind k) internal pure returns (string memory) {
         return k == Kind.Permit2Single
             ? "Permit2 PermitSingle"
-            : k == Kind.Permit2Transfer ? "Permit2 SignatureTransfer" : "ERC-2612 permit";
+            : k == Kind.Permit2Transfer
+                ? "Permit2 SignatureTransfer"
+                : k == Kind.Erc2612 ? "ERC-2612 permit" : "ERC-2612 permit (bytes sig)";
     }
 
     function _methodName(Method m) internal pure returns (string memory) {

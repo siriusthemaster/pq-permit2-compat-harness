@@ -12,8 +12,14 @@ contract VouchRegistry {
     error VouchRequiresCode(address account);
 
     event Vouched(address indexed account, bytes32 indexed hash);
+    event EcdsaRetired(address indexed account);
 
     mapping(address account => mapping(bytes32 hash => bool)) public isVouched;
+
+    /// @notice Migration rule (LOCAL MODEL, added in D-413): once an address has migrated to a
+    ///         PQ default account, the modelled ECRECOVER no longer returns it for a real
+    ///         ECDSA signature, so a key that signed before migration stops authorising.
+    mapping(address account => bool) public isEcdsaRetired;
 
     /// @notice Vouch for `hash` as msg.sender. Only accounts with code (smart contract
     ///         wallets and EIP-7702 delegated EOAs) can vouch, matching the proposal that
@@ -22,5 +28,13 @@ contract VouchRegistry {
         if (msg.sender.code.length == 0) revert VouchRequiresCode(msg.sender);
         isVouched[msg.sender][hash] = true;
         emit Vouched(msg.sender, hash);
+    }
+
+    /// @notice Retire the ECDSA path of msg.sender in the model. Irreversible. Only accounts
+    ///         with code, so only a migrated account can retire itself.
+    function retireEcdsa() external {
+        if (msg.sender.code.length == 0) revert VouchRequiresCode(msg.sender);
+        isEcdsaRetired[msg.sender] = true;
+        emit EcdsaRetired(msg.sender);
     }
 }
